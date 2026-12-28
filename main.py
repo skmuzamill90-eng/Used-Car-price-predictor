@@ -17,13 +17,17 @@ app = FastAPI()
 default_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-]
-allowed_origins = [
-    origin.strip()
-    for origin in os.getenv("ALLOWED_ORIGINS", ",".join(default_origins)).split(",")
-    if origin.strip()
+    "https://used-car-price-predictor-1-vpmk.onrender.com",
 ]
 
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        ",".join(default_origins)
+    ).split(",")
+    if origin.strip()
+]
 
 # ==========================
 # Enable CORS
