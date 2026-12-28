@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import joblib
+import os
 import pandas as pd
 
 from pydantic import BaseModel, Field
@@ -13,6 +14,16 @@ from datetime import datetime
 
 app = FastAPI()
 
+default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", ",".join(default_origins)).split(",")
+    if origin.strip()
+]
+
 
 # ==========================
 # Enable CORS
@@ -20,8 +31,8 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -32,35 +43,6 @@ app.add_middleware(
 # ==========================
 
 model = joblib.load("car_price_model.pkl")
-
-
-# ==========================
-# Indian Currency Formatter
-# ==========================
-
-def format_indian_currency(number):
-
-    number = int(round(number))
-
-    s = str(number)
-
-    if len(s) <= 3:
-        return s
-
-    last_three = s[-3:]
-    remaining = s[:-3]
-
-    result = ""
-
-    while len(remaining) > 2:
-
-        result = "," + remaining[-2:] + result
-
-        remaining = remaining[:-2]
-
-    result = remaining + result
-
-    return result + "," + last_three
 
 
 # ==========================
@@ -121,18 +103,9 @@ def predict(car: CarDetails):
         }]
     )
 
-    # Predict Price
     prediction = model.predict(input_data)
-
-    predicted_price = prediction[0]
-
-    # Calculate ±10% Range
-    lower_price = predicted_price * 0.90
-    upper_price = predicted_price * 1.10
+    predicted_price = int(round(float(prediction[0])))
 
     return {
-
-        "predicted_price":
-        f"₹ {format_indian_currency(lower_price)} - ₹ {format_indian_currency(upper_price)}"
-
+        "predicted_price": predicted_price
     }
