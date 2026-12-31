@@ -105,17 +105,13 @@ main {
   color: var(--blue);
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--blue);
-  color: var(--white);
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+.brand-logo {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #111;
+  object-fit: contain;
 }
 
 .nav-links {

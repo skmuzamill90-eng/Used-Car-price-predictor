@@ -1,4 +1,4 @@
-import { CalendarDays, Gauge, Fuel, Cog, UserRound } from 'lucide-react';
+import { CalendarDays, Gauge, Fuel, Cog, UserRound, Store } from 'lucide-react';
 import { formatIndianCurrency } from '../utils/formatCurrency';
 
 function Detail({ icon: Icon, label, value }) {
@@ -24,11 +24,12 @@ function PredictionResult({ prediction, carDetails }) {
       </div>
 
       <div className="prediction-card-body">
-        <h3>{carDetails.name}</h3>
+        <h3>{[carDetails.brand, carDetails.model, carDetails.variant].filter(Boolean).join(' ')}</h3>
         <div className="result-details">
           <Detail icon={CalendarDays} label="Year" value={carDetails.year} />
           <Detail icon={Gauge} label="Kilometres" value={`${carDetails.km_driven.toLocaleString('en-IN')} km`} />
           <Detail icon={Fuel} label="Fuel" value={carDetails.fuel} />
+          <Detail icon={Store} label="Seller type" value={carDetails.seller_type} />
           <Detail icon={Cog} label="Transmission" value={carDetails.transmission} />
           <Detail icon={UserRound} label="Ownership" value={carDetails.owner} />
         </div>

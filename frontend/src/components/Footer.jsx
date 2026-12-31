@@ -6,8 +6,13 @@ function Footer() {
       <div className="container footer-grid">
         <div>
           <Link className="brand brand-light" to="/">
-            <span className="brand-mark">AV</span>
-            <span>AutoValue <strong>AI</strong></span>
+            <img
+              className="brand-logo"
+              src="/car-worth-ai-logo.png"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Car Worth <strong>AI</strong></span>
           </Link>
           <p>AI-powered used car price prediction built for clearer decisions.</p>
         </div>
@@ -24,7 +29,7 @@ function Footer() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <p>© {new Date().getFullYear()} AutoValue AI. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Car Worth AI. All rights reserved.</p>
       </div>
     </footer>
   );

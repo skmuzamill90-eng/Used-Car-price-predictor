@@ -17,8 +17,13 @@ function Navbar() {
     <header className="site-header">
       <nav className="navbar container" aria-label="Primary navigation">
         <NavLink className="brand" to="/" onClick={closeMenu}>
-          <span className="brand-mark">AV</span>
-          <span>AutoValue <strong>AI</strong></span>
+          <img
+            className="brand-logo"
+            src="/car-worth-ai-logo.png"
+            alt=""
+            aria-hidden="true"
+          />
+          <span>Car Worth <strong>AI</strong></span>
         </NavLink>
 
         <button

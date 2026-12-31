@@ -1,204 +1,127 @@
-# AutoValue AI - Used Car Price Predictor
+# Car Worth AI
 
-A full-stack used-car price prediction app with a React/Vite frontend and an
-existing FastAPI + Scikit-learn backend.
+A React/Vite frontend and FastAPI service that extracts car identity fields
+from the Car Dekho dataset, trains a scikit-learn Random Forest pipeline, and
+serves dataset-backed dependent selectors and price predictions.
 
-## Project structure
+## Project files
 
 ```text
-Used-Car-price-predictor/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── CarForm.jsx
-│   │   │   ├── ErrorMessage.jsx
-│   │   │   ├── Footer.jsx
-│   │   │   ├── LoadingSpinner.jsx
-│   │   │   ├── Navbar.jsx
-│   │   │   └── PredictionResult.jsx
-│   │   ├── pages/
-│   │   │   ├── About.jsx
-│   │   │   ├── Home.jsx
-│   │   │   ├── Predict.jsx
-│   │   │   └── PredictionResultPage.jsx
-│   │   ├── services/
-│   │   │   └── api.js
-│   │   ├── styles/
-│   │   │   └── global.css
-│   │   ├── utils/
-│   │   │   └── formatCurrency.js
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── .env.example
-├── main.py
-├── train_model.py
-├── car_price_model.pkl
-├── requirements.txt
-└── README.md
+backend/
+  main.py                       FastAPI endpoints and request validation
+  preprocess.py                 Dataset name extraction and review report
+  processed_cars.csv            Generated source rows plus extracted fields
+  extraction_review.csv         Unmatched names requiring review
+  train_model.py                Training split, metrics, and fitted pipeline
+  evaluation_metrics.json       R², MAE, RMSE, and split counts
+  models/car_price_pipeline.pkl Complete preprocessing + Random Forest pipeline
+frontend/
+  src/components/CarForm.jsx    Dynamic form, validation, and loading/error states
+  src/services/api.js           API requests and response validation
 ```
 
-## React components
+The original CSV is never edited. The processed output retains its original
+`name` column and all original columns. Rows that cannot be parsed confidently
+remain in `processed_cars.csv` with an `unmatched_model` or `unmatched_brand`
+status and are listed in `extraction_review.csv`; they are not used to train or
+populate selectors.
 
-- `Navbar` provides desktop/mobile navigation and active route states.
-- `Footer` contains project links and technology details.
-- `CarForm` owns form values, validation, and submit/loading behavior.
-- `LoadingSpinner` communicates request progress.
-- `ErrorMessage` presents API and validation errors accessibly.
-- `PredictionResult` formats and displays the exact model-generated INR value.
-- `Home`, `Predict`, `PredictionResultPage`, and `About` are routed pages.
-- `api.js` centralizes the FastAPI request and response/error handling.
+Ownership choices are grouped as **First Owner**, **Second Owner**, and
+**Third or Above**. The source's Third Owner and Fourth & Above Owner records
+are grouped for training. Test Drive Car records remain in the processed file
+but are excluded from training and the ownership selector.
 
-## Backend API contract
+## Local setup
 
-The existing endpoint remains `POST /predict`.
+Requirements: Python 3.11+ and Node.js 18+.
 
-Request:
-
-```json
-{
-  "name": "Maruti Suzuki Swift",
-  "year": 2018,
-  "km_driven": 45000,
-  "fuel": "Petrol",
-  "transmission": "Manual",
-  "owner": "First Owner"
-}
-```
-
-Response:
-
-```json
-{
-  "predicted_price": 495368
-}
-```
-
-The backend now returns the exact rounded model output instead of an arbitrary
-±10% range. React formats the number in Indian currency notation.
-
-## Local installation
-
-Prerequisites:
-
-- Node.js 18 or newer
-- Python 3.11 or newer
-
-Install backend dependencies:
+From the repository root in PowerShell:
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend\requirements.txt
 ```
 
-Install frontend dependencies:
+Install frontend packages:
 
 ```powershell
-cd frontend
-npm install
+Set-Location frontend
+npm ci
+Set-Location ..
 ```
 
-## Environment configuration
+## Prepare data and model
 
-Create the frontend environment file:
+Pass the path to your existing source CSV. This reads the file without changing
+it and writes the generated files under `backend\`.
 
 ```powershell
-cd frontend
-Copy-Item .env.example .env
+.\.venv\Scripts\python.exe backend\preprocess.py --input "C:\path\to\CAR DETAILS FROM CAR DEKHO (1).csv"
+.\.venv\Scripts\python.exe backend\train_model.py
 ```
 
-Set the backend URL in `frontend/.env`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-For the backend CORS origin, set `ALLOWED_ORIGINS` in your shell or deployment
-environment. Local Vite origins (`localhost` and `127.0.0.1` on port 5173)
-are allowed by default.
-
-```powershell
-$env:ALLOWED_ORIGINS = "http://localhost:5173"
-```
-
-For production, set it to the exact React deployment origin, for example:
-
-```env
-ALLOWED_ORIGINS=https://your-react-app.example.com
-```
-
-Multiple origins can be comma-separated.
+Training uses only rows with a successful extraction, holds out 20% for
+evaluation, and saves R², MAE, and RMSE to `backend\evaluation_metrics.json`.
+The persisted pickle contains the fitted categorical/numeric preprocessing and
+the `RandomForestRegressor`, so prediction uses the same transformation.
 
 ## Run locally
 
-Start FastAPI from the repository root:
+Set the frontend origin for CORS and start FastAPI:
 
 ```powershell
 $env:ALLOWED_ORIGINS = "http://localhost:5173"
-.venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
 
-In another terminal, start React:
+In another terminal:
 
 ```powershell
-cd frontend
+Set-Location frontend
+$env:VITE_API_BASE_URL = "http://127.0.0.1:8000"
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open the Vite URL printed in the terminal. The dependent brand/model/variant
+selectors and fuel/seller/transmission/owner options all come from the API.
+Year and kilometres must be non-negative whole-number inputs (year is limited
+to 1900 through the current year). `selling_price` is only used as the model
+target and is never requested from the user.
 
-## Validate
+## API
 
-Build the production frontend:
+- `GET /cars/brands` returns parsed dataset brands.
+- `GET /cars/models/{brand}` returns models for that brand.
+- `GET /cars/variants/{brand}/{model}` returns variants for that combination.
+- `GET /cars/options` returns actual fuel, seller, transmission, and owner values.
+- `POST /predict` accepts `brand`, `model`, `variant`, `year`, `km_driven`,
+  `fuel`, `seller_type`, `transmission`, and `owner`.
 
-```powershell
-cd frontend
-npm run build
-```
+The prediction endpoint rejects unknown combinations and categories rather than
+silently accepting selections not present in the processed dataset.
 
-The production files are generated in `frontend/dist`.
+## Render deployment
 
-## Deployment
-
-### React frontend
-
-Build with the deployed backend URL:
-
-```env
-VITE_API_BASE_URL=https://your-fastapi-service.example.com
-```
-
-Run `npm run build` and deploy `frontend/dist` to a static host such as
-Vercel, Netlify, Cloudflare Pages, GitHub Pages, or an object-storage CDN.
-
-For React Router routes, configure the host to rewrite unknown paths to
-`index.html`.
-
-### FastAPI backend
-
-Deploy `main.py`, `requirements.txt`, and the model files to a Python host
-such as Render, Railway, Fly.io, or a container platform. Set:
-
-```env
-ALLOWED_ORIGINS=https://your-react-app.example.com
-```
-
-Run the service with:
+Deploy the backend as a Render **Web Service** with repository root directory
+`backend`, build command `pip install -r requirements.txt`, and start command:
 
 ```text
 uvicorn main:app --host 0.0.0.0 --port $PORT
 ```
 
-The backend must run from the repository root because `main.py` loads
-`car_price_model.pkl` from the working directory.
+Ensure `processed_cars.csv` and `models/car_price_pipeline.pkl` are included in
+the deployed backend directory. Set `ALLOWED_ORIGINS` to the exact deployed
+frontend origin (comma-separated if multiple origins are needed).
 
-## Notes
+Deploy `frontend` as a Render **Static Site** with build command
+`npm ci && npm run build` and publish directory `dist`. Set this build
+environment variable to the deployed backend URL:
 
-- The model is preserved and the existing FastAPI backend is still used.
-- Unknown categorical values are handled by the model pipeline's
-  `handle_unknown="ignore"` preprocessing.
-- The frontend is JavaScript/JSX only and does not use TypeScript or Tailwind.
+```text
+VITE_API_BASE_URL=https://your-backend-service.onrender.com
+```
+
+Set `ALLOWED_ORIGINS` on the backend to the static site's HTTPS origin. Vite
+embeds `VITE_API_BASE_URL` at build time, so set it before the static-site build.
+For local development, `frontend/.env.example` documents the local API URL.

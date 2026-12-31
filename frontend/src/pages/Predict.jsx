@@ -29,12 +29,12 @@ function Predict() {
           <span className="eyebrow">Price prediction</span>
           <h1>Tell us about your car</h1>
           <p>
-            Enter accurate details for the most useful model-generated estimate.
-            All fields are required.
+            Choose a car directly from the available dataset and enter its
+            current details for a model-generated estimate.
           </p>
           <div className="predict-tip">
             <strong>Tip</strong>
-            <span>Use the exact brand/model name and the current odometer reading.</span>
+            <span>Use the current odometer reading and the vehicle details that match your car.</span>
           </div>
         </div>
         <div className="form-card">

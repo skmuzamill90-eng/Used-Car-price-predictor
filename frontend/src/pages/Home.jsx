@@ -98,7 +98,7 @@ function Home() {
             <span className="eyebrow">Built for clarity</span>
             <h2>Modern valuation, without the complexity</h2>
             <p>
-              AutoValue AI combines a clean experience with a trained machine
+              Car Worth AI combines a clean experience with a trained machine
               learning pipeline so you can understand the estimated value of a
               used car with less effort.
             </p>

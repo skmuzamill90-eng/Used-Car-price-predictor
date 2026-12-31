@@ -5,3 +5,5 @@ __pycache__/
 .env
 frontend/.env
 frontend/dist/
+*.pyc
+backend/__pycache__/
